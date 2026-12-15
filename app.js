@@ -1685,7 +1685,11 @@
 
   // ===== Startup: draw, release the two guarded groups and remove the startup notice. An address that ends in a group or an
   // entry id (#misread, #popout-feature) opens that tab once, and moves to the entry; an unknown id is ignored =====
-  const hash = decodeURIComponent(location.hash.slice(1));
+  function readFragment(value) {
+    // An incomplete escape in a pasted URL is an unknown entry.
+    try { return decodeURIComponent(value); } catch (_) { return ''; }
+  }
+  const hash = readFragment(location.hash.slice(1));
   const hashEntry = ENTRIES.get(hash);
   if (TABS.includes(hash)) state.tab = hash;
   else if (hashEntry) state.tab = hashEntry.group;
