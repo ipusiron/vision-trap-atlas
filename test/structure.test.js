@@ -289,3 +289,13 @@ test('F: the experiment dialog: the title, Stop, the square, the result line and
   assert.match(css, /\.exp-answer \{[^}]*touch-action: manipulation/);
   assert.match(css, /\.exp-stage \{[^}]*touch-action: manipulation/);
 });
+
+test('an incomplete URL fragment is ignored without preventing startup', () => {
+  const app = read('app.js');
+  const helper = app.match(/function readFragment\(value\) \{[\s\S]+?\n  \}/)[0];
+  const readFragment = require('node:vm').runInNewContext('(' + helper + ')');
+  assert.equal(readFragment('%6Disread'), 'misread');
+  assert.equal(readFragment('%70opout-feature'), 'popout-feature');
+  for (const fragment of ['', '%', '%C3', '%ZZ', 'search%']) assert.equal(readFragment(fragment), '');
+  assert.ok(app.includes('const hash = readFragment(location.hash.slice(1));'));
+});
